@@ -19,4 +19,9 @@ fi
 if [[ "$kind" == dev ]]; then
     "${run[@]}" -ec 'php --ri xdebug; composer --version; test -x /usr/local/bin/wait-for-it.sh; wait-for-file.sh /tmp/nonexistent-check-file'
 fi
-"${run[@]}" -ec 'test ! -e /root/.ssh; test ! -e /home/appuser/.ssh; test ! -e /opt/app-root/src/.ssh'
+"${run[@]}" -ec 'for path in /root/.ssh /home/appuser/.ssh /opt/app-root/src/.ssh; do
+    if test -e "$path"; then
+        echo "Unexpected SSH directory: $path" >&2
+        exit 1
+    fi
+done'

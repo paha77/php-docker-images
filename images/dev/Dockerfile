@@ -23,6 +23,7 @@ RUN if [ -n "$XDEBUG_PACKAGE" ]; then \
     fi && \
     php --ri xdebug >/dev/null && \
     yum clean all && rm -rf /var/cache/dnf && \
+    if [ -d /root/.ssh ]; then rmdir /root/.ssh; fi && \
     printf '\nxdebug.mode=debug,develop\nxdebug.discover_client_host=true\n' >> /etc/php.d/15-xdebug.ini && \
     useradd -r -u 1000 --home-dir /home/appuser appuser1 && \
     useradd -r -u 501 --home-dir /home/appuser appuser2 && \

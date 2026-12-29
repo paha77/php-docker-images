@@ -9,6 +9,7 @@ RUN --mount=type=bind,source=php-update,target=/tmp/php-update \
     yum -y update && bash /tmp/php-update/update.sh "$PHP_VERSION" && \
     yum -y reinstall glibc-common && yum clean all && \
     rm -rf /var/cache/dnf /etc/ssh/ssh_config.d/05-redhat.conf && \
+    if [ -d /root/.ssh ]; then rmdir /root/.ssh; fi && \
 # Fail on upstream runner drift rather than silently producing a broken CLI runner.
     grep -q 'exec httpd -D FOREGROUND' /usr/libexec/s2i/run && \
     sed 's/exec httpd -D FOREGROUND/exec "$@"/g' /usr/libexec/s2i/run > /usr/libexec/s2i/run-cli && \
