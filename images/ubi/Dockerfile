@@ -22,6 +22,7 @@ RUN --mount=type=bind,source=php-update,target=/tmp/php-update \
 # RPM updates can reset the writable files required by the non-root S2I runner.
     chown 1001:0 /etc/php.ini /etc/php.d/10-opcache.ini && \
     chmod ug+rw /etc/php.ini /etc/php.d/10-opcache.ini && \
+    chgrp 0 /run/httpd && chmod g+rwx,o-w /run/httpd && \
     chown -R 1001:0 /var/log/php-fpm && chmod -R ug+rwX /var/log/php-fpm
 COPY conf/ /opt/app-root/etc/conf.d/
 COPY php-pre-start/ /opt/app-root/src/php-pre-start/

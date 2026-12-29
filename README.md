@@ -149,6 +149,8 @@ UBI and dev restore UID 1001 ownership and owner/group write access to
 `/etc/php.ini`, `/etc/php.d/10-opcache.ini` and `/var/log/php-fpm` after package
 installation. RPM updates can reset these permissions; the S2I runner needs them
 to apply runtime settings, including the unlimited CLI memory limit.
+The shared UBI recipe restores group 0 access to /run/httpd after package
+updates so arbitrary UIDs in GID 0 can manage Apache's default run/httpd.pid.
 UBI and dev remove an empty `/root/.ssh` after package installation. A populated
 directory fails the build, and runtime validation checks that the path is absent.
 

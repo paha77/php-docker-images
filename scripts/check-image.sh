@@ -12,6 +12,22 @@ if [[ "$kind" == cli ]]; then
     modules='gd,exif,mbstring,zip,gmp,bcmath'
 else
     modules='apcu,Zend OPcache,pdo_mysql,mbstring'
+    if [[ "$minimum" == 8.2.* ]]; then
+        docker run --rm --platform "$platform" --user 12345:0 --entrypoint timeout "$image" \
+            60 bash -ec '
+                test "$(stat -c %g /run/httpd)" = 0
+                /usr/libexec/s2i/run &
+                pid=$!
+                until curl -s -o /dev/null http://127.0.0.1:8080/; do
+                    kill -0 "$pid"
+                    sleep 1
+                done
+                test "$(cat /etc/httpd/run/httpd.pid)" = "$pid"
+                kill -TERM "$pid"
+                wait "$pid"
+                test ! -e /etc/httpd/run/httpd.pid
+            '
+    fi
     "${run[@]}" -ec 'php-fpm -v; php-fpm -t; grep -Eq "^clear_env *= *no" /etc/php-fpm.d/www.conf; rpm -qf "$(readlink -f "$(command -v php)")"'
     "${run[@]}" -ec '/usr/libexec/s2i/run-cli php -r '\''exit(ini_get("memory_limit") === "-1" ? 0 : 1);'\'''
 fi
